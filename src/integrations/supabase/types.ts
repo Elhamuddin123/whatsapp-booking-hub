@@ -14,7 +14,115 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      appointments: {
+        Row: {
+          booking_date: string
+          booking_time: string
+          client_name: string
+          created_at: string
+          duration_minutes: number
+          id: string
+          owner_id: string
+          phone: string
+          service: string
+          staff_name: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_date: string
+          booking_time: string
+          client_name: string
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          owner_id: string
+          phone: string
+          service: string
+          staff_name: string
+          status?: string
+        }
+        Update: {
+          booking_date?: string
+          booking_time?: string
+          client_name?: string
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          owner_id?: string
+          phone?: string
+          service?: string
+          staff_name?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          business_name: string
+          business_type: string
+          currency: string
+          display_name: string
+          id: string
+          timezone: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_name?: string
+          business_type?: string
+          currency?: string
+          display_name?: string
+          id: string
+          timezone?: string
+        }
+        Update: {
+          business_name?: string
+          business_type?: string
+          currency?: string
+          display_name?: string
+          id?: string
+          timezone?: string
+        }
+        Relationships: []
+      }
+      staff_profiles: {
+        Row: {
+          id: string
+          name: string
+          owner_id: string
+          specialty: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          name: string
+          owner_id: string
+          specialty?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          owner_id?: string
+          specialty?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_profiles_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

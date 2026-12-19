@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Use TanStack Start with the public demo at `/` and private business data under the authenticated workspace; this keeps sample data distinct from customer records.
+- Store owner-scoped business profiles, staff profiles and appointments in Lovable Cloud with RLS; private data must never be exposed through the demo.
+- Keep WhatsApp and HesabPay visibly inactive until verified connections and delivery/payment handling exist; previews must not simulate real delivery or payment success.

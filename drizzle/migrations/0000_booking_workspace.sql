@@ -1,0 +1,18 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, display_name text NOT NULL DEFAULT '', business_name text NOT NULL DEFAULT 'My business', timezone text NOT NULL DEFAULT 'Asia/Dubai', currency text NOT NULL DEFAULT 'AED', business_type text NOT NULL DEFAULT 'salon');
+GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated; GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY profiles_read ON public.profiles FOR SELECT TO authenticated USING (id=(select auth.uid()));
+CREATE POLICY profiles_insert ON public.profiles FOR INSERT TO authenticated WITH CHECK (id=(select auth.uid()));
+CREATE POLICY profiles_update ON public.profiles FOR UPDATE TO authenticated USING (id=(select auth.uid())) WITH CHECK (id=(select auth.uid()));
+CREATE FUNCTION public.create_booking_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN INSERT INTO public.profiles(id,display_name) VALUES (NEW.id,coalesce(NEW.raw_user_meta_data->>'full_name','')) ON CONFLICT DO NOTHING; RETURN NEW; END; $$;
+CREATE TRIGGER booking_profile_signup AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_booking_profile();
+CREATE TABLE public.staff_profiles (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, name text NOT NULL, specialty text NOT NULL DEFAULT 'General');
+CREATE INDEX staff_owner_idx ON public.staff_profiles(owner_id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.staff_profiles TO authenticated; GRANT ALL ON public.staff_profiles TO service_role;
+ALTER TABLE public.staff_profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY staff_owner ON public.staff_profiles FOR ALL TO authenticated USING(owner_id=(select auth.uid())) WITH CHECK(owner_id=(select auth.uid()));
+CREATE TABLE public.appointments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, client_name text NOT NULL, phone text NOT NULL, service text NOT NULL, staff_name text NOT NULL, booking_date date NOT NULL, booking_time time NOT NULL, duration_minutes integer NOT NULL DEFAULT 30, status text NOT NULL DEFAULT 'Confirmed', created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX appointments_owner_date_idx ON public.appointments(owner_id,booking_date,booking_time,id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.appointments TO authenticated; GRANT ALL ON public.appointments TO service_role;
+ALTER TABLE public.appointments ENABLE ROW LEVEL SECURITY;
+CREATE POLICY appointments_owner ON public.appointments FOR ALL TO authenticated USING(owner_id=(select auth.uid())) WITH CHECK(owner_id=(select auth.uid()));
