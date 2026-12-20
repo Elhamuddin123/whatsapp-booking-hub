@@ -1,6 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { CalendlyPanel } from "@/components/booking/calendly-panel";
 import { Dashboard } from "@/components/booking/dashboard";
 import { searchSchema, type Appointment } from "@/lib/booking";
 import {
@@ -65,6 +66,7 @@ function WorkspaceError({ error, reset }: { error: unknown; reset: () => void })
   );
 }
 function Workspace() {
+  const { userId } = Route.useRouteContext();
   const search = Route.useSearch(),
     navigate = Route.useNavigate(),
     client = useQueryClient();
@@ -97,6 +99,7 @@ function Workspace() {
   return (
     <Dashboard
       demo={false}
+      bookingProvider={<CalendlyPanel day={search.day} userId={userId} />}
       bookings={bookings}
       profile={data.profile}
       staff={data.staff}

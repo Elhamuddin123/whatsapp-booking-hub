@@ -57,6 +57,7 @@ type Props = {
   onProfile: (p: Profile) => Promise<void>;
   onStaff: (s: { name: string; specialty: string }) => Promise<void>;
   onSignOut?: () => void;
+  bookingProvider?: import("react").ReactNode;
 };
 const navigation = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -391,6 +392,7 @@ export function Dashboard(p: Props) {
                   </section>
                 </>
               )}
+              {p.bookingProvider}
               <div className={p.tab === "overview" ? "dashboard-grid" : ""}>
                 <section className="appointments-panel panel">
                   <div className="panel-title">

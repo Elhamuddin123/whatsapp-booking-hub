@@ -1751,3 +1751,79 @@ td > small {
     scroll-behavior: auto !important;
   }
 }
+
+.auth-methods {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.auth-methods button {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--card);
+}
+.auth-methods button[aria-pressed="true"] {
+  background: var(--banner);
+  border-color: var(--primary);
+}
+.auth-form {
+  display: grid;
+  gap: 15px;
+}
+.auth-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.auth-form input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.auth-form small {
+  color: var(--muted-foreground);
+  line-height: 1.7;
+}
+.auth-links {
+  display: grid;
+  gap: 10px;
+  margin-top: 15px;
+  text-align: center;
+}
+.auth-divider {
+  text-align: center;
+  margin: 18px 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.calendly-panel {
+  margin-bottom: 22px;
+  padding: 22px;
+}
+.calendly-panel p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted-foreground);
+}
+.calendly-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 14px 0;
+}
+.calendly-event {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+  font-size: 13px;
+}

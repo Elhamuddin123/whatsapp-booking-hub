@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
+import { phoneSignInSchema, smsCodeSchema, signupMessage } from "@/lib/sign-in";
 import { Brand } from "@/components/booking/dashboard";
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -23,7 +24,55 @@ function Auth() {
   const navigate = Route.useNavigate();
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [method, setMethod] = useState<"email" | "phone">("email");
+  const [createAccount, setCreateAccount] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [sentPhone, setSentPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [message, setMessage] = useState("");
+  const [hydrated, setHydrated] = useState(false);
+  async function submit() {
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      if (method === "email") {
+        if (createAccount) {
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: window.location.origin },
+          });
+          if (error) throw error;
+          setMessage(signupMessage(Boolean(data.session)));
+          if (data.session) await navigate({ to: "/workspace" });
+        } else {
+          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await navigate({ to: "/workspace" });
+        }
+      } else if (sentPhone) {
+        const token = smsCodeSchema.parse(code);
+        const { error } = await supabase.auth.verifyOtp({ phone: sentPhone, token, type: "sms" });
+        if (error) throw error;
+        await navigate({ to: "/workspace" });
+      } else {
+        const number = phoneSignInSchema.parse(phone);
+        const { error } = await supabase.auth.signInWithOtp({ phone: number });
+        if (error) throw error;
+        setSentPhone(number);
+        setMessage("Code sent. Check your SMS messages.");
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Sign-in could not be completed.");
+    } finally {
+      setBusy(false);
+    }
+  }
   useEffect(() => {
+    setHydrated(true);
     void supabase.auth.getUser().then(({ data }) => {
       if (data.user) void navigate({ to: "/workspace" });
     });
@@ -43,6 +92,144 @@ function Auth() {
           <br />
           Bookings, clients and your team — together.
         </p>
+        <div className="auth-methods" aria-label="Sign-in method">
+          <button
+            type="button"
+            aria-pressed={method === "email"}
+            disabled={busy}
+            onClick={() => {
+              setMethod("email");
+              setError("");
+              setMessage("");
+            }}
+          >
+            Email
+          </button>
+          <button
+            type="button"
+            aria-pressed={method === "phone"}
+            disabled={busy}
+            onClick={() => {
+              setMethod("phone");
+              setError("");
+              setMessage("");
+            }}
+          >
+            Phone SMS
+          </button>
+        </div>
+        <form
+          className="auth-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          {method === "email" ? (
+            <>
+              <label>
+                Email address
+                <input
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={busy}
+                />
+              </label>
+              <label>
+                Password
+                <input
+                  type="password"
+                  autoComplete={createAccount ? "new-password" : "current-password"}
+                  minLength={createAccount ? 8 : undefined}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={busy}
+                />
+              </label>
+            </>
+          ) : (
+            <>
+              <label>
+                Phone number
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="+971501234567"
+                  required
+                  value={sentPhone || phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  disabled={busy || Boolean(sentPhone)}
+                />
+              </label>
+              {sentPhone && (
+                <label>
+                  SMS code
+                  <input
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    required
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    disabled={busy}
+                  />
+                </label>
+              )}
+              <small>
+                Use your country code. SMS sign-in requires the business owner to activate Phone in
+                sign-in settings.
+              </small>
+            </>
+          )}
+          <button className="primary-button" type="submit" disabled={busy || !hydrated}>
+            {busy
+              ? "Please wait…"
+              : method === "email"
+                ? createAccount
+                  ? "Create account"
+                  : "Sign in with email"
+                : sentPhone
+                  ? "Verify SMS code"
+                  : "Send SMS code"}
+          </button>
+        </form>
+        {method === "email" ? (
+          <div className="auth-links">
+            <button
+              type="button"
+              className="text-button"
+              disabled={busy}
+              onClick={() => {
+                setCreateAccount(!createAccount);
+                setError("");
+                setMessage("");
+              }}
+            >
+              {createAccount ? "Already have an account? Sign in" : "New here? Create an account"}
+            </button>
+            <Link to="/forgot-password" className="text-button">
+              Forgot password?
+            </Link>
+          </div>
+        ) : (
+          sentPhone && (
+            <button
+              className="text-button"
+              disabled={busy}
+              onClick={() => {
+                setSentPhone("");
+                setCode("");
+                setMessage("");
+              }}
+            >
+              Use another number or resend code
+            </button>
+          )
+        )}
+        <div className="auth-divider">or</div>
         <button
           className="google-button"
           disabled={busy}
@@ -82,6 +269,7 @@ function Auth() {
           </svg>
           {busy ? "Connecting…" : "Continue with Google"}
         </button>
+        {message && <p role="status">{message}</p>}
         {error && <p role="alert">{error}</p>}
         <small>Secure sign-in. Your business data stays in your own workspace.</small>
         <Link to="/" className="text-button">
