@@ -10,9 +10,9 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "WhatsApp bookings and reminders for clinics and salons in the Gulf, UK and Europe.",
+          "Simple appointment reminders by WhatsApp and email for clinics and salons in the Gulf, UK and Europe.",
       },
-      { property: "og:title", content: "Mawidi · Bookings, made personal" },
+      { property: "og:title", content: "Mawidi · WhatsApp and email reminders" },
       {
         property: "og:description",
         content: "One welcoming workspace for your appointments, clients and team.",

@@ -32,6 +32,6 @@ use the editor.
 ## Project architecture
 - Use TanStack Start with the public demo at `/` and private business data under the authenticated workspace; this keeps sample data distinct from customer records.
 - Store owner-scoped business profiles, staff profiles and appointments in Lovable Cloud with RLS; private data must never be exposed through the demo.
-- Keep WhatsApp and HesabPay visibly inactive until verified connections and delivery/payment handling exist; previews must not simulate real delivery or payment success.
+- Keep WhatsApp Business API delivery and HesabPay visibly inactive until verified connections and delivery/payment handling exist; temporary `wa.me` and email actions are owner-initiated only, and previews must not simulate real delivery or payment success.
 
 - Calendly uses the workspace connector server-side; only an authenticated, verified email matching the connected Calendly account may read its bookings, so shared credentials never expose owner data to other app users.

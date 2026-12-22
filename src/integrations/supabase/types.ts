@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           booking_date: string
           booking_time: string
+          client_email: string | null
           client_name: string
           created_at: string
           duration_minutes: number
@@ -32,6 +33,7 @@ export type Database = {
         Insert: {
           booking_date: string
           booking_time: string
+          client_email?: string | null
           client_name: string
           created_at?: string
           duration_minutes?: number
@@ -45,6 +47,7 @@ export type Database = {
         Update: {
           booking_date?: string
           booking_time?: string
+          client_email?: string | null
           client_name?: string
           created_at?: string
           duration_minutes?: number

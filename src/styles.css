@@ -1272,9 +1272,84 @@ td > small {
   color: var(--foreground);
   font-weight: 500;
 }
+.row-actions,
+.message-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.message-actions {
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.message-actions.compact {
+  flex-wrap: nowrap;
+  margin: 0;
+  gap: 3px;
+}
+.message-actions .secondary-button {
+  min-height: 38px;
+}
+.message-actions .text-button {
+  padding: 9px 4px;
+}
+.secondary-button.whatsapp-action,
+.icon-button.whatsapp-action {
+  color: var(--primary);
+}
+.secondary-button.whatsapp-action {
+  background: var(--mint);
+  border-color: var(--banner-deep);
+}
 .detail-actions {
   display: flex;
   gap: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-top: 20px;
+}
+.reminders-panel .reminder-date {
+  width: fit-content;
+  margin: 25px 0 18px;
+}
+.reminder-list {
+  display: grid;
+  gap: 12px;
+  max-width: 900px;
+}
+.reminder-list > article {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 17px;
+  background: var(--background);
+}
+.reminder-client {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.reminder-client > div {
+  min-width: 0;
+}
+.reminder-client strong {
+  font-size: 13px;
+}
+.reminder-client p {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  margin-top: 4px;
+  line-height: 1.6;
+}
+.reminder-time {
+  margin-left: auto;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.reminder-list .message-actions {
+  margin: 15px 0 0 42px;
 }
 .team-grid {
   display: grid;
@@ -1675,7 +1750,13 @@ td > small {
     gap: 3px;
   }
   table {
-    min-width: 570px;
+    min-width: 650px;
+  }
+  .reminder-list .message-actions {
+    margin-left: 0;
+  }
+  .reminder-list > article {
+    padding: 14px;
   }
   td {
     padding-block: 17px;

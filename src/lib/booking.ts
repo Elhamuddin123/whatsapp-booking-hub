@@ -2,6 +2,12 @@ import { z } from "zod";
 export const bookingSchema = z.object({
   client_name: z.string().trim().min(2),
   phone: z.string().regex(/^\+[1-9]\d{7,14}$/, "Use an international number, e.g. +971501234567"),
+  client_email: z
+    .string()
+    .trim()
+    .email("Enter a valid client email address")
+    .or(z.literal(""))
+    .optional(),
   service: z.string().trim().min(1),
   staff_name: z.string().trim().min(1),
   booking_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -28,6 +34,7 @@ export const demoBookings: Appointment[] = [
     id: "1",
     client_name: "Amira Hassan",
     phone: "+971501234561",
+    client_email: "amira@example.com",
     service: "Hydrafacial",
     staff_name: "Dr. Sarah",
     booking_date: "2026-12-19",

@@ -91,6 +91,7 @@ function Workspace() {
     });
   const bookings: Appointment[] = appointments.data.map((b) => ({
     ...b,
+    client_email: b.client_email ?? "",
     booking_time: b.booking_time.slice(0, 5),
     status: ["Confirmed", "Pending", "Completed", "Cancelled"].includes(b.status)
       ? (b.status as Appointment["status"])

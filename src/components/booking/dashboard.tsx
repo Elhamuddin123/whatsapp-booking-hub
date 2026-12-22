@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { MessagingActions } from "./messaging-actions";
 import {
   Select,
   SelectContent,
@@ -62,7 +63,7 @@ type Props = {
 const navigation = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "appointments", label: "Appointments", icon: CalendarDays },
-  { id: "whatsapp", label: "WhatsApp inbox", icon: MessageCircle },
+  { id: "whatsapp", label: "WhatsApp & email", icon: MessageCircle },
   { id: "clients", label: "Clients", icon: Users },
   { id: "reminders", label: "Reminders", icon: Bell },
   { id: "payments", label: "Payments", icon: CreditCard },
@@ -87,6 +88,9 @@ export function Dashboard(p: Props) {
     [mobile, setMobile] = useState(false),
     [saving, setSaving] = useState(false);
   const rows = filterBookings(p.bookings, p.day, p.q);
+  const reminderRows = p.bookings.filter(
+    (b) => b.booking_date === p.day && !["Cancelled", "Completed"].includes(b.status),
+  );
   const title =
     p.tab === "overview"
       ? "Overview"
@@ -117,7 +121,7 @@ export function Dashboard(p: Props) {
       toast.success(
         p.demo
           ? "Demo appointment added. Nothing was sent."
-          : "Appointment saved. WhatsApp is not connected yet.",
+          : "Appointment saved. Use WhatsApp or email when you’re ready.",
       );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not save.");
@@ -196,7 +200,7 @@ export function Dashboard(p: Props) {
               </Link>
             ) : (
               <button className="trial-button" onClick={() => p.onSearch({ tab: "whatsapp" })}>
-                Connect WhatsApp <ArrowUpRight size={16} />
+                Messaging options <ArrowUpRight size={16} />
               </button>
             )}
           </div>
@@ -204,7 +208,7 @@ export function Dashboard(p: Props) {
             className="nav-item"
             onClick={() =>
               toast.info(
-                "Need help? Connect your WhatsApp Business number in Lovable, then select this project for incoming messages.",
+                "Open Reminders to prepare a WhatsApp or email message. You always review and send it yourself.",
               )
             }
           >
@@ -246,13 +250,15 @@ export function Dashboard(p: Props) {
           <div className="topbar-actions">
             <span className="connection-label">
               <span className="status-dot" />
-              {p.demo ? "Demo preview" : "WhatsApp not connected"}
+              {p.demo ? "Demo preview" : "Manual messaging"}
             </span>
             <button
               className="notification icon-button"
               aria-label="Notifications"
               onClick={() =>
-                toast.info("No live notifications yet. Connect WhatsApp to receive updates.")
+                toast.info(
+                  "Manual WhatsApp and email opens are not tracked. No automatic reminders are sent.",
+                )
               }
             >
               <Bell size={19} />
@@ -309,7 +315,7 @@ export function Dashboard(p: Props) {
                       </h2>
                       <p>Give your clients a warm welcome, before they even walk in.</p>
                       <button onClick={() => p.onSearch({ tab: "whatsapp" })}>
-                        Explore WhatsApp bookings <ArrowUpRight size={16} />
+                        Explore messaging tools <ArrowUpRight size={16} />
                       </button>
                     </div>
                     <div className="banner-art" aria-hidden="true">
@@ -361,9 +367,9 @@ export function Dashboard(p: Props) {
                         tone: "blue",
                       },
                       {
-                        label: "WhatsApp messages",
+                        label: "Prepared messages",
                         value: p.demo ? "48" : "—",
-                        note: p.demo ? "Sample conversations" : "Connect to start messaging",
+                        note: p.demo ? "Sample conversations" : "WhatsApp & email, opened by you",
                         icon: MessageCircle,
                         tone: "mint",
                       },
@@ -479,13 +485,16 @@ export function Dashboard(p: Props) {
                               </span>
                             </td>
                             <td>
-                              <button
-                                className="icon-button"
-                                aria-label={`View ${b.client_name} appointment`}
-                                onClick={() => setSelected(b)}
-                              >
-                                <MoreHorizontal size={18} />
-                              </button>
+                              <div className="row-actions">
+                                <MessagingActions booking={b} business={p.profile} compact />
+                                <button
+                                  className="icon-button"
+                                  aria-label={`View ${b.client_name} appointment`}
+                                  onClick={() => setSelected(b)}
+                                >
+                                  <MoreHorizontal size={18} />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -560,7 +569,10 @@ export function Dashboard(p: Props) {
                         </div>
                       ) : (
                         <div className="empty-state">
-                          <p>Your activity will appear here once WhatsApp is connected.</p>
+                          <p>
+                            Manual WhatsApp and email activity is not tracked. Live delivery updates
+                            will arrive with the WhatsApp API.
+                          </p>
                         </div>
                       )}
                     </section>
@@ -569,7 +581,9 @@ export function Dashboard(p: Props) {
                         <Bell size={21} />
                       </span>
                       <h3>A gentle reminder goes a long way.</h3>
-                      <p>Help clients arrive on time with thoughtful WhatsApp reminders.</p>
+                      <p>
+                        Help clients arrive on time with thoughtful WhatsApp or email reminders.
+                      </p>
                       <button
                         className="text-button"
                         onClick={() => p.onSearch({ tab: "reminders" })}
@@ -587,13 +601,13 @@ export function Dashboard(p: Props) {
                   </span>
                   <div>
                     <strong>Less chasing. More showing up.</strong>
-                    <p>Your next chapter starts with a connected WhatsApp Business number.</p>
+                    <p>Use one-click WhatsApp and email while the Business API is on hold.</p>
                   </div>
                   <button
                     className="secondary-button"
                     onClick={() => p.onSearch({ tab: "whatsapp" })}
                   >
-                    Connect WhatsApp <ArrowUpRight size={15} />
+                    Open messaging tools <ArrowUpRight size={15} />
                   </button>
                 </section>
               )}
@@ -604,64 +618,97 @@ export function Dashboard(p: Props) {
               <span className="large-icon">
                 <MessageCircle size={30} />
               </span>
-              <h2>Meet your clients where they are.</h2>
+              <span className="eyebrow">TEMPORARY WHATSAPP ALTERNATIVE</span>
+              <h2>WhatsApp + email, without the API.</h2>
               <p>
-                Connect your WhatsApp Business number to receive bookings, reply to clients and
-                track message delivery.
+                Prepare a personal reminder from any appointment. WhatsApp or your email app opens
+                with the message ready for you to review and send.
               </p>
               <div className="setup-steps">
                 <div>
                   <span>1</span>
-                  <strong>Connect a Business number</strong>
+                  <strong>Choose an appointment</strong>
                   <p>
-                    Open Lovable’s Connectors and connect WhatsApp Business. Verify your email and
-                    phone number through Meta.
+                    Use the WhatsApp or email action beside a client, or open the Reminders queue.
                   </p>
                 </div>
                 <div>
                   <span>2</span>
-                  <strong>Select this workspace</strong>
+                  <strong>Review the prepared message</strong>
                   <p>
-                    Choose this project under Incoming messages. This redirects messages away from
-                    any previous project.
+                    The client, service, date, time, staff member and business name are filled in.
                   </p>
                 </div>
                 <div>
                   <span>3</span>
-                  <strong>Approve reminder templates</strong>
-                  <p>
-                    Business-initiated reminders need an approved template. Meta review can take up
-                    to 48 hours.
-                  </p>
+                  <strong>You press send</strong>
+                  <p>Nothing is automatic, and Mawidi does not mark a message as delivered.</p>
                 </div>
               </div>
               <div className="setup-warning">
-                Not connected · No messages are being sent or received. The live message receiver
-                and reminder delivery are pending connection setup.
+                Temporary alternative · WhatsApp Business API is not connected. No messages are
+                received, scheduled, sent or tracked by Mawidi. These actions can be replaced by the
+                API later.
               </div>
+              <button className="primary-button" onClick={() => p.onSearch({ tab: "reminders" })}>
+                Open reminder queue <ArrowUpRight size={16} />
+              </button>
             </section>
           )}
           {p.tab === "reminders" && (
-            <section className="panel setup-panel">
+            <section className="panel setup-panel reminders-panel">
               <span className="large-icon">
                 <Bell size={30} />
               </span>
-              <h2>Thoughtful reminders, right on time.</h2>
-              <p>Your reminder workflow is awaiting WhatsApp activation and approved templates.</p>
-              <div className="reminder-preview">
-                <span>PROPOSED REMINDER · 24 HOURS BEFORE</span>
-                <p>
-                  Hi {"{{client_name}}"}, a friendly reminder about your {"{{service}}"} appointment
-                  at {"{{business_name}}"} on {"{{date}}"} at {"{{time}}"}. Reply to confirm or
-                  reschedule. We look forward to seeing you!
-                </p>
+              <span className="eyebrow">WHATSAPP + EMAIL · MANUAL SENDING</span>
+              <h2>Thoughtful reminders, ready when you are.</h2>
+              <p>
+                Choose a client, review the prepared message in WhatsApp or your email app, then
+                send it yourself. Calendar invites are included too.
+              </p>
+              <div className="reminder-date date-control">
+                <button aria-label="Previous reminder day" onClick={() => changeDay(-1)}>
+                  <ChevronLeft size={15} />
+                </button>
+                <CalendarDays size={15} />
+                <input
+                  aria-label="Reminder date"
+                  type="date"
+                  value={p.day}
+                  onChange={(e) => p.onSearch({ day: e.target.value })}
+                />
+                <button aria-label="Next reminder day" onClick={() => changeDay(1)}>
+                  <ChevronRight size={15} />
+                </button>
+              </div>
+              <div className="reminder-list">
+                {reminderRows.map((b) => (
+                  <article key={b.id}>
+                    <div className="reminder-client">
+                      <span className="client-avatar avatar-0">{b.client_name.slice(0, 1)}</span>
+                      <div>
+                        <strong>{b.client_name}</strong>
+                        <p>
+                          {b.service} · {b.staff_name}
+                        </p>
+                      </div>
+                      <span className="reminder-time">{b.booking_time.slice(0, 5)}</span>
+                    </div>
+                    <MessagingActions booking={b} business={p.profile} />
+                  </article>
+                ))}
+                {reminderRows.length === 0 && (
+                  <div className="empty-state">
+                    <Bell size={28} />
+                    <h3>No reminders to prepare</h3>
+                    <p>Choose another date or add an appointment for this day.</p>
+                  </div>
+                )}
               </div>
               <div className="setup-warning">
-                Preview only · No reminders are scheduled or sent.
+                Temporary workflow · Opening WhatsApp or email does not mean a message was sent.
+                Automatic reminders remain off until the WhatsApp API is connected.
               </div>
-              <button className="primary-button" onClick={() => p.onSearch({ tab: "whatsapp" })}>
-                WhatsApp setup <ArrowUpRight size={16} />
-              </button>
             </section>
           )}
           {p.tab === "payments" && (
@@ -872,7 +919,7 @@ export function Dashboard(p: Props) {
           <DialogDescription>
             {p.demo
               ? "Try a sample booking. Changes last for this preview session."
-              : "Add a booking to your business calendar. No WhatsApp message will be sent yet."}
+              : "Add a booking and an optional client email. No message is sent automatically."}
           </DialogDescription>
           <form onSubmit={submitBooking}>
             <div className="form-grid">
@@ -883,6 +930,10 @@ export function Dashboard(p: Props) {
               <label>
                 Phone number
                 <input name="phone" required placeholder="+971501234567" />
+              </label>
+              <label>
+                Client email (optional)
+                <input name="client_email" type="email" placeholder="client@example.com" />
               </label>
               <label>
                 Service
@@ -959,9 +1010,13 @@ export function Dashboard(p: Props) {
                   Phone<strong>{selected.phone}</strong>
                 </span>
                 <span>
+                  Email<strong>{selected.client_email || "Not provided"}</strong>
+                </span>
+                <span>
                   Status<strong>{selected.status}</strong>
                 </span>
               </div>
+              <MessagingActions booking={selected} business={p.profile} />
               <div className="detail-actions">
                 <button
                   className="primary-button"

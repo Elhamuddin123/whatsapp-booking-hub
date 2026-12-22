@@ -8,3 +8,4 @@
 - [ ] Activate and verify SMS delivery — hosted Phone provider is off; awaiting owner configuration in sign-in settings.
 - [x] Show read-only Calendly bookings in the authenticated dashboard using the connected account.
 - [ ] Verify a real Calendly booking in the owner’s workspace — connected account has no bookings and owner has not signed in yet.
+- [ ] Add temporary one-click WhatsApp and email reminders with calendar invites; no automatic delivery until the WhatsApp API is available.
